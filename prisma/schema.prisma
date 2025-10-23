@@ -1,0 +1,89 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+
+model Department {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  doctors   Doctor[]
+}
+
+model Doctor {
+  id                     Int       @id @default(autoincrement())
+  name                   String
+  qualification          String?
+  specialization         String?
+  yearsExperience        Int?
+  consultationFee        Float?
+  availableDays          String?   // e.g., "Mon,Tue,Wed"
+  startTime              String?   // HH:MM
+  endTime                String?
+  lunchStart             String?
+  lunchEnd               String?
+  consultationDuration   Int?      // minutes
+  maxPatientsPerDay      Int?
+  departmentId           Int?
+  department             Department? @relation(fields: [departmentId], references: [id])
+  appointments           Appointment[]
+}
+
+model Staff {
+  id        Int      @id @default(autoincrement())
+  fullName  String
+  email     String   @unique
+  phone     String?
+  password  String
+  active    Boolean  @default(true)
+  role      String   @default("reception")
+  appointments Appointment[]
+}
+
+model Patient {
+  id        Int      @id @default(autoincrement())
+  fullName  String
+  mobile    String   @unique
+  dob       DateTime?
+  appointments Appointment[]
+}
+
+model Appointment {
+  id           Int      @id @default(autoincrement())
+  bookingId    String   @unique
+  patientId    Int
+  staffId      Int?
+  doctorId     Int?
+  departmentId Int?
+  reason       String?
+  scheduledFor DateTime
+  durationMins Int?
+  status       String   @default("scheduled")
+  createdAt    DateTime @default(now())
+
+  patient Patient @relation(fields: [patientId], references: [id])
+  doctor  Doctor? @relation(fields: [doctorId], references: [id])
+  staff   Staff?  @relation(fields: [staffId], references: [id])
+}
+
+model Payment {
+  id            Int      @id @default(autoincrement())
+  bookingId     String
+  patientName   String
+  amount        Float
+  method        String   // ONLINE | CASH | CARD
+  transactionId String?
+  paidAt        DateTime @default(now())
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  doctorId  Int?
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+}
